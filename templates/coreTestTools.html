@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>核心测试工具</title>
+    <style>
+        /* ========== 基础变量定义 ========== */
+        :root {
+            --primary-color: #4361ee;
+            --primary-hover: #3a56d4;
+            --error-color: #ef476f;
+            --success-color: #06d6a0;
+            --warning-color: #ffd166;
+            --background: #f8f9fa;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --border-radius: 12px;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* ========== 基础样式重置 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            min-height: 100vh;
+            background: var(--background);
+            color: #2b2d42;
+            line-height: 1.6;
+        }
+
+        /* ========== 布局样式 ========== */
+        .container {
+            width: 100%;
+            height: calc(100vh - 50px);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        /* ========== 标签页样式 ========== */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 0;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #6c757d;
+            transition: var(--transition);
+            box-shadow: var(--card-shadow);
+            transform: translateY(0);
+        }
+
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 8px rgba(67, 97, 238, 0.3);
+        }
+
+        /* ========== 卡片样式 ========== */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+            margin: 0;
+            display: none;
+            height: calc(100vh - 140px);
+            overflow-y: auto;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: var(--transition);
+        }
+
+        .card.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ========== 表单元素样式 ========== */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a4e69;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        /* ========== 按钮样式 ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* ========== 表格样式 ========== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+        }
+
+        th,
+        td {
+            padding: 0.75rem 1rem;
+            border: 1px solid #e9ecef;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .mismatch {
+            color: var(--error-color);
+            font-weight: bold;
+        }
+
+        /* ========== 动画效果 ========== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -40%);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        /* ========== 文本样式 ========== */
+        .page-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #2b2d42;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 美化鼠标悬停提示 */
+        [title] {
+            position: relative;
+            cursor: pointer;
+        }
+
+        [title]:hover::after {
+            content: attr(title);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            white-space: pre-line;
+            min-width: 120px;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+        }
+
+        [title]:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 为对比单元格添加特殊样式 */
+        .mismatch {
+            position: relative;
+        }
+
+        .mismatch:hover {
+            background-color: rgba(239, 71, 111, 0.1);
+        }
+
+        /* 新增签章工具专属样式 */
+        #signatureTool {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        #signatureTool .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #2b2d42;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.75rem;
+        }
+
+        #signatureTool .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        #signatureTool .form-group {
+            margin-bottom: 1.75rem;
+        }
+
+        #signatureTool .form-label {
+            font-size: 0.95rem;
+            color: #4a4e69;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+        }
+
+        #signatureTool .form-control {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 0.85rem 1.25rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        #signatureTool .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        #resignButton {
+            background: var(--primary-color);
+            border-radius: 10px;
+            padding: 0.85rem 2rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.15);
+        }
+
+        #resignButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(67, 97, 238, 0.2);
+        }
+
+        #resignButton:disabled {
+            opacity: 0.7;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        #signatureFileList {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        #signatureFileList th {
+            background: #f8f9fa;
+            color: #4a4e69;
+            font-weight: 600;
+            padding: 1rem;
+        }
+
+        #signatureFileList td {
+            padding: 0.85rem 1rem;
+            border-color: #f1f3f5;
+        }
+
+        #signatureFileList tr:hover td {
+            background: rgba(67, 97, 238, 0.03);
+        }
+
+        /* 文件路径链接样式 */
+        #signatureFileList td:last-child a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        #signatureFileList td:last-child a:hover {
+            text-decoration: underline;
+            color: var(--primary-hover);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('repaymentComparison')">借据还款计划</button>
+            <button class="tab" onclick="showTab('repaymentModification')">还款计划修改</button>
+            <button class="tab" onclick="showTab('repaymentOperation')">Excle试算(3,6,9,12期)</button>
+            <button class="tab" onclick="showTab('signatureTool')">资方签章工具</button>
+        </div>
+
+        <div id="repaymentComparison" class="card active">
+            <h1 class="page-title">借据还款计划</h1>
+            <div class="form-group">
+                <label class="form-label">申请单号</label>
+                <input type="text" id="applicationNumber" class="form-control" placeholder="请输入申请单号">
+            </div>
+            <button class="btn btn-primary" onclick="compareRepaymentPlans()">查询还款计划</button>
+            <button class="btn btn-primary" onclick="comparedbRepaymentPlans()">对比试算还款计划</button>
+            <div id="comparisonResult" style="display: none;">
+                <div>
+                    <br>
+                    <table id="dbRepaymentPlan">
+                        <thead>
+                            <tr>
+                                <th>期数</th>
+                                <th>起息日期</th>
+                                <th>到期日期</th>
+                                <th>还款计划状态</th>
+                                <th>应还本金</th>
+                                <th>应还利息</th>
+                                <th>担保费</th>
+                                <th>新咨询费</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="repaymentModification" class="card">
+            <h2 class="page-title">还款计划修改</h2>
+            <div class="form-group">
+                <label class="form-label">账单类型</label>
+                <select id="billType" class="form-control">
+                    <option value="due_repay">到期还款</option>
+                    <option value="pre_repay">提前结清</option>
+                    <option value="pre_curr_repay">提前还当期</option>
+                    <option value="over_due_repay">逾期还款</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">申请单号</label>
+                <input type="text" id="modifyApplicationNumber" class="form-control" placeholder="请输入申请单号">
+            </div>
+            <div class="form-group">
+                <label class="form-label">期数</label>
+                <input type="number" id="termNumber" class="form-control" placeholder="请输入期数(默认为1)">
+            </div>
+            <div class="form-group" id="compensationGroup" style="display: none;">
+                <label class="form-label">是否代偿</label>
+                <select id="compensation" class="form-control">
+                    <option value="false">否</option>
+                    <option value="true">是</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="modifyRepaymentPlan()">执行修改</button>
+            <div id="modifyResult" style="margin-top: 20px; display: none;"></div>
+        </div>
+
+        <div id="repaymentOperation" class="card">
+            <h2 class="page-title">还款计划试算(3,6,9,12期)</h2>
+            <div class="form-group grid-2">
+                <div>
+                    <label class="form-label">资金方</label>
+                    <select id="fundProvider" class="form-control select-animation">
+                        <option value="BK_CHANG_YIN">步客长银</option>
+                        <option value="CHANG_YIN">长银消金</option>
+                        <option value="CHANG_YIN_BF">长银宝付</option>
+                        <option value="CHANG_YIN_V1">长银消金V1</option>
+                        <option value="FR_HAI_XIA">海峡银行</option>
+                        <option value="FR_RUN_LOU">润楼</option>
+                        <option value="FR_ZHEN_XING">振兴银行</option>
+                        <option value="HAMI_LN">哈密辽农</option>
+                        <option value="HAMI_ZHONGBANG">哈密众邦</option>
+                        <option value="HE_HX">海尔海峡</option>
+                        <option value="HL_RL_LS">哈啰润楼临商</option>
+                        <option value="JD_RL">京东润楼</option>
+                        <option value="JMX">金美信</option>
+                        <option value="JXYM">裕民银行</option>
+                        <option value="KLTB">快乐通宝-蓝海</option>
+                        <option value="LAN_HAI">蓝海银行</option>
+                        <option value="M_SU_SHANG">蒙商苏商</option>
+                        <option value="MENG_SHANG">蒙商</option>
+                        <option value="RL_HE_HX">润楼海尔海峡</option>
+                        <option value="RL_ZHONGYUAN">润楼-中原</option>
+                        <option value="RS_RL">榕树润楼</option>
+                        <option value="RS_RL_ZY">榕树润楼中原</option>
+                        <option value="VIVO_RL">VIVO润楼</option>
+                        <option value="XIAO_MI">小米消金</option>
+                        <option value="ZHEN_XING_V1">新振兴银行</option>
+                        <option value="ZHONG_YUAN">中原消金</option>
+                        <option value="ZZ_LN">中置辽农</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">试算期数</label>
+                    <select id="calculationTerm" class="form-control select-animation">
+                        <option value="3">3期</option>
+                        <option value="6">6期</option>
+                        <option value="9">9期</option>
+                        <option value="12">12期</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group grid-2">
+                <div>
+                    <label class="form-label">借款日期</label>
+                    <input type="date" id="loanDate" class="form-control date-animation">
+                </div>
+                <div>
+                    <label class="form-label">试算金额</label>
+                    <input type="text" id="trialAmount" class="form-control input-animation"
+                        placeholder="请输入试算金额,默认1000">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="calculateExcel()">还款试算计划查看</button>
+            <div id="excelCalculationResult" style="margin-top: 20px; display: none;">
+                <h3>还款试算计划</h3>
+                <table id="excelCalculationTable">
+                    <thead>
+                        <tr>
+                            <th>放款金额</th>
+                            <th>综合年化费率</th>
+                            <th>担保+利息费率</th>
+                            <th>起息日期</th>
+                            <th>到期日期</th>
+                            <th>标准等额本息金额</th>
+                            <th>借款期数</th>
+                            <th>资方年利率</th>
+                            <th>咨询服务费率</th>
+                            <th>还款方式</th>
+                            <th>日息计息天数基础</th>
+                            <th>每期计息天数</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <h3>还款计划明细</h3>
+                <table id="excelRepaymentPlan">
+                    <thead>
+                        <tr>
+                            <th>期数</th>
+                            <th>还款日</th>
+                            <th>24%期供</th>
+                            <th>36%期供</th>
+                            <th>资方期供</th>
+                            <th>期初本金</th>
+                            <th>应还本金</th>
+                            <th>应还利息</th>
+                            <th>应还担保费</th>
+                            <th>新咨询服务费</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="signatureTool" class="card">
+            <h2 class="page-title">资方签章工具</h2>
+            <div class="form-group">
+                <label class="form-label">申请单号</label>
+                <input type="text" id="signatureApplicationNumber" class="form-control" placeholder="请输入申请单号">
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn btn-primary" id="viewProtocolButton" onclick="resignDocuments('fcheck')">查看签章协议</button>
+                <button class="btn btn-primary" id="resignButton" onclick="resignDocuments(actionType = 'resign')">重新签章</button>
+            </div>
+            <div style="margin-top: 20px;">
+                <table id="signatureFileList">
+                    <thead>
+                        <tr>
+                            <th>文件名称</th>
+                            <th>渠道</th>
+                            <th>文件类型</th>
+                            <th>用户ID</th>
+                            <th>申请单号</th>
+                            <th>协议编号</th>
+                            <th>文件路径</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // 设置默认借款日期为当天
+        document.getElementById('loanDate').valueAsDate = new Date();
+    </script>
+    <script>
+        // 添加全局加载动画函数
+        function showLoading() {
+            const overlay = document.createElement('div');
+            overlay.className = 'loading-overlay';
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.right = '0';
+            overlay.style.bottom = '0';
+            overlay.style.backgroundColor = 'rgba(0,0,0,0.5)';
+            overlay.style.zIndex = '9999';
+            overlay.style.display = 'flex';
+            overlay.style.justifyContent = 'center';
+            overlay.style.alignItems = 'center';
+
+            const spinner = document.createElement('div');
+            spinner.className = 'loading-spinner';
+            spinner.style.border = '5px solid #f3f3f3';
+            spinner.style.borderTop = '5px solid var(--primary-color)';
+            spinner.style.borderRadius = '50%';
+            spinner.style.width = '50px';
+            spinner.style.height = '50px';
+            spinner.style.animation = 'spin 1s linear infinite';
+
+            overlay.appendChild(spinner);
+            document.body.appendChild(overlay);
+
+            // 添加旋转动画
+            const style = document.createElement('style');
+            style.innerHTML = `
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    `;
+            document.head.appendChild(style);
+
+            return overlay;
+        }
+        function hideLoading(overlay) {
+            if (overlay && overlay.parentNode) {
+                overlay.parentNode.removeChild(overlay);
+            }
+        }
+
+        function hideLoading(overlay) {
+            if (overlay && overlay.parentNode) {
+                overlay.parentNode.removeChild(overlay);
+            }
+        }
+        // 处理签章的事务
+        function resignDocuments(actionType = 'resign') {
+            const loading = showLoading();
+            const btn = actionType === 'resign' ? document.getElementById('resignButton') : document.getElementById('viewProtocolButton');
+            console.log(actionType)
+            btn.disabled = true;
+            
+            const applicationNumber = document.getElementById('signatureApplicationNumber').value;
+            if (!applicationNumber) {
+                hideLoading(loading);
+                btn.disabled = false;
+                alert('请输入申请单号');
+                return;
+            }
+            
+            fetch(`/resign_documents?applicationNumber=${applicationNumber}&actionType=${actionType}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应异常');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    hideLoading(loading);
+                    btn.disabled = false;
+                    renderSignatureFileList(data);
+                    console.log(data)
+                })
+                .catch(error => {
+                    hideLoading(loading);
+                    btn.disabled = false;
+                    console.error('Error:', error);
+                    alert('重新签章失败: ' + error.message);
+                });
+        }
+
+        function renderSignatureFileList(data) {
+            const tbody = document.getElementById('signatureFileList').getElementsByTagName('tbody')[0];
+            tbody.innerHTML = '';
+            console.log(data)
+            data.forEach(item => {
+                const row = tbody.insertRow();
+                row.insertCell().textContent = item.fileName;
+                row.insertCell().textContent = item.channel;
+                row.insertCell().textContent = item.fileType;
+                row.insertCell().textContent = item.userId;
+                row.insertCell().textContent = item.applicationNumber;
+                row.insertCell().textContent = item.agreementNumber;
+                // 修改文件路径为可点击链接
+                const filePathCell = row.insertCell();
+                const link = document.createElement('a');
+                link.href = item.filePath;
+                link.textContent = item.filePath;
+                link.target = '_blank';
+                filePathCell.appendChild(link);
+            });
+        }
+        function compareRepaymentPlans() {
+            const loading = showLoading();
+            const applicationNumber = document.getElementById('applicationNumber').value;
+            if (!applicationNumber) {
+                hideLoading(loading);
+                alert('请输入申请单号');
+                return;
+            }
+
+            // 从后端获取数据库还款计划
+            fetch(`/get_db_repayment_plan?applicationNumber=${applicationNumber}`)
+                .then(response => {
+                    hideLoading(loading);
+                    console.log('数据库查询的响应数据:', response);
+                    if (!response.ok) {
+                        const dbTable = document.getElementById('dbRepaymentPlan').getElementsByTagName('tbody')[0];
+                        dbTable.innerHTML = '';
+                        document.getElementById('comparisonResult').style.display = 'none';
+                        alert('请输入正确的申请单号！');
+                        throw new Error('网络响应异常');
+                    }
+                    return response.json();
+                })
+                .then(dbData => {
+                    console.log('数据库还款计划数据:', dbData);
+                    const dbTable = document.getElementById('dbRepaymentPlan').getElementsByTagName('tbody')[0];
+                    dbTable.innerHTML = '';
+
+                    // 渲染表格
+                    for (let i = 0; i < dbData.length; i++) {
+                        const dbRow = dbTable.insertRow();
+                        const dbPeriodCell = dbRow.insertCell();
+                        const dbStartDateCell = dbRow.insertCell();
+                        const dbDueDateCell = dbRow.insertCell();
+                        const dbStatusCell = dbRow.insertCell();
+                        const dbPrinAmtCell = dbRow.insertCell();
+                        const dbIntAmtCell = dbRow.insertCell();
+                        const dbGuaranteeAmtCell = dbRow.insertCell();
+                        const dbAdviceAmtCell = dbRow.insertCell();
+
+                        if (dbData[i]) {
+                            dbPeriodCell.textContent = dbData[i].term;
+                            dbStartDateCell.textContent = dbData[i].start_date;
+                            dbDueDateCell.textContent = dbData[i].due_date;
+                            dbStatusCell.textContent = dbData[i].plan_status;
+                            dbPrinAmtCell.textContent = dbData[i].prin_amt;
+                            dbIntAmtCell.textContent = dbData[i].int_amt;
+                            dbGuaranteeAmtCell.textContent = dbData[i].guarantee_amt;
+                            dbAdviceAmtCell.textContent = dbData[i].advice_amt;
+                        }
+                    }
+
+                    document.getElementById('comparisonResult').style.display = 'block';
+                })
+                .catch(error => console.error('Error fetching DB repayment plan:', error));
+        }
+
+        function comparedbRepaymentPlans() {
+            const loading = showLoading();
+            const applicationNumber = document.getElementById('applicationNumber').value;
+            if (!applicationNumber) {
+                hideLoading(loading);
+                alert('请输入申请单号');
+                return;
+            }
+
+            // 1. 先获取借款申请记录
+            fetch(`/get_loan_apply_record?applicationNumber=${applicationNumber}`)
+                .then(response => {
+                    if (!response.ok) {
+                        hideLoading(loading);
+                        throw new Error('获取借款申请记录失败');
+                    }
+                    return response.json();
+                })
+                .then(applyData => {
+                    if (!applyData || applyData.length === 0) {
+                        hideLoading(loading);
+                        throw new Error('未找到借款申请记录');
+                    }
+
+                    // 提取需要的数据
+                    const firstItem = applyData[0];
+                    const term = firstItem.term;
+                    const fundsCode = firstItem.funds_code;
+                    const loanAmt = firstItem.loan_amt;
+                    console.log('提取的借款申请数据:', { term, fundsCode, loanAmt });
+
+                    // 2. 调用Excel试算
+                    return fetch(`/calculate_excel?fundProvider=${encodeURIComponent(fundsCode)}&term=${term}&trialAmount=${loanAmt}`)
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error('Excel试算请求失败');
+                            }
+                            return response.json();
+                        })
+                        .then(excelData => {
+                            // 3. 获取数据库还款计划进行对比
+                            return fetch(`/get_db_repayment_plan?applicationNumber=${applicationNumber}`)
+                                .then(response => {
+                                    if (!response.ok) {
+                                        throw new Error('获取还款计划失败');
+                                    }
+                                    return response.json();
+                                })
+                                .then(dbData => {
+                                    // 4. 对比数据并渲染
+                                    compareAndRenderData(dbData, excelData);
+                                    hideLoading(loading);
+                                });
+                        });
+                })
+                .catch(error => {
+                    hideLoading(loading);
+                    console.error('对比还款计划出错:', error);
+                    alert('对比还款计划失败: ' + error.message);
+                });
+        }
+
+        function compareAndRenderData(dbData, excelData) {
+            const dbTable = document.getElementById('dbRepaymentPlan').getElementsByTagName('tbody')[0];
+            dbTable.innerHTML = '';
+
+            // 渲染数据库数据
+            dbData.forEach(dbItem => {
+                const dbRow = dbTable.insertRow();
+
+                // 添加数据库数据
+                dbRow.insertCell().textContent = dbItem.term || '';
+                dbRow.insertCell().textContent = dbItem.start_date || '';
+                dbRow.insertCell().textContent = dbItem.due_date || '';
+                dbRow.insertCell().textContent = dbItem.plan_status || '';
+
+                // 金额类单元格需要对比
+                const dbPrinAmtCell = dbRow.insertCell();
+                const dbIntAmtCell = dbRow.insertCell();
+                const dbGuaranteeAmtCell = dbRow.insertCell();
+                const dbAdviceAmtCell = dbRow.insertCell();
+
+                dbPrinAmtCell.textContent = dbItem.prin_amt || '';
+                dbIntAmtCell.textContent = dbItem.int_amt || '';
+                dbGuaranteeAmtCell.textContent = dbItem.guarantee_amt || '';
+                dbAdviceAmtCell.textContent = dbItem.advice_amt || '';
+
+                // 查找对应的Excel数据
+                const excelItem = excelData.repayment_plan.find(item => item.term == dbItem.term);
+                if (excelItem) {
+                    // 对比本金
+                    if (parseFloat(dbItem.prin_amt) !== parseFloat(excelItem.principal)) {
+                        dbPrinAmtCell.classList.add('mismatch');
+                        dbPrinAmtCell.title = `数据库值: ${dbItem.prin_amt}\n试算表值: ${excelItem.principal}`;
+                    }
+
+
+                    // 对比利息
+                    if (parseFloat(dbItem.int_amt) !== parseFloat(excelItem.interest)) {
+                        dbIntAmtCell.classList.add('mismatch');
+                        dbIntAmtCell.title = `数据库值: ${dbItem.int_amt}\n试算表值: ${excelItem.interest}`;
+                    }
+
+                    // 对比担保费
+                    if (parseFloat(dbItem.guarantee_amt) !== parseFloat(excelItem.guarantee_fee)) {
+                        dbGuaranteeAmtCell.classList.add('mismatch');
+                        dbGuaranteeAmtCell.title = `数据库值: ${dbItem.guarantee_amt}\n试算表值: ${excelItem.guarantee_fee}`;
+                    }
+
+                    // 对比咨询费
+                    if (parseFloat(dbItem.advice_amt) !== parseFloat(excelItem.consulting_fee)) {
+                        dbAdviceAmtCell.classList.add('mismatch');
+                        dbAdviceAmtCell.title = `数据库值: ${dbItem.advice_amt}\n试算表值: ${excelItem.consulting_fee}`;
+                    }
+                }
+            });
+
+            document.getElementById('comparisonResult').style.display = 'block';
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`[onclick="showTab('${tabId}')"]`).classList.add('active');
+        }
+        function showAlert(message) {
+            const overlay = document.createElement('div');
+            overlay.className = 'custom-alert-overlay';
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.width = '100%';
+            overlay.style.height = '100%';
+            overlay.style.backgroundColor = 'rgba(0,0,0,0.5)';
+            overlay.style.display = 'flex';
+            overlay.style.justifyContent = 'center';
+            overlay.style.alignItems = 'center';
+            overlay.style.zIndex = '9999';
+
+            const alertBox = document.createElement('div');
+            alertBox.className = 'custom-alert';
+            alertBox.style.backgroundColor = 'white';
+            alertBox.style.padding = '20px';
+            alertBox.style.borderRadius = '8px';
+            alertBox.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            alertBox.style.maxWidth = '400px';
+            alertBox.style.textAlign = 'center';
+            alertBox.innerHTML = message;
+
+            overlay.appendChild(alertBox);
+            document.body.appendChild(overlay);
+
+            setTimeout(() => {
+                document.body.removeChild(overlay);
+            }, 2000);
+        }
+        // 监听如果选择了逾期还款，则显示代偿选项
+        document.getElementById('billType').addEventListener('change', function () {
+            const compensationGroup = document.getElementById('compensationGroup');
+            if (this.value === 'over_due_repay') {
+                compensationGroup.style.display = 'block';
+                console.log('当前是否代偿：', document.getElementById('compensation').value);
+            } else {
+                compensationGroup.style.display = 'none';
+            }
+        });
+        function modifyRepaymentPlan() {
+            const loading = showLoading();
+            const billType = document.getElementById('billType').value;
+            const termNumber = document.getElementById('termNumber').value || 1;
+            const compensation = document.getElementById('compensation').value;
+            console.log('操作还款计划修改的类型为:', { billType });
+            console.log('操作还款计划修改的期数为:', { termNumber });
+            console.log('操作还款计划修改的是否代偿为:', { compensation });
+            const applicationNumber = document.getElementById('modifyApplicationNumber').value;
+
+            if (!applicationNumber) {
+                hideLoading(loading);
+                alert('请输入申请单号');
+                return;
+            }
+            // //显示loading
+            // showLoading();
+            fetch(`/modify_repayment_plan`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    billType: billType,
+                    applicationNumber: applicationNumber,
+                    termNumber: termNumber,
+                    compensation: compensation
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading(loading);
+                    const resultDiv = document.getElementById('modifyResult');
+                    resultDiv.style.display = 'block';
+                    console.log('修改还款计划的响应数据:', resultDiv);
+                    if (data.success) {
+                        // resultDiv.innerHTML = `<div style="color: var(--success-color);">修改成功: ${data.message}</div>`;
+                        showAlert(data.message);
+                    } else {
+                        // resultDiv.innerHTML = `<div style="color: var(--error-color);">修改失败: ${data.message}</div>`;
+                        showAlert(data.message);
+                    }
+                })
+                .catch(error => {
+                    // 隐藏loading
+                    hideLoading(loading);
+                    console.error('Error:', error);
+                    document.getElementById('modifyResult').innerHTML =
+                        `<div style="color: var(--error-color);">请求出错: ${error.message}</div>`;
+                });
+        }
+
+        function calculateExcel() {
+            const fundProvider = document.getElementById('fundProvider').value;
+            const calculationTerm = document.getElementById('calculationTerm').value;
+            const trialAmount = document.getElementById('trialAmount').value || 1000;
+            const loanDate = document.getElementById('loanDate').value;
+            console.log('计算Excel的参数:', { fundProvider, calculationTerm, trialAmount, loanDate });
+
+            if (!loanDate) {
+                alert('请选择借款日期');
+                return;
+            }
+
+            fetch(`/calculate_excel?fundProvider=${encodeURIComponent(fundProvider)}&term=${calculationTerm}&trialAmount=${trialAmount}&loanDate=${loanDate}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应异常');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const resultDiv = document.getElementById('excelCalculationResult');
+                    const headerTable = document.getElementById('excelCalculationTable').getElementsByTagName('tbody')[0];
+                    const planTable = document.getElementById('excelRepaymentPlan').getElementsByTagName('tbody')[0];
+
+                    // 清空表格
+                    headerTable.innerHTML = '';
+                    planTable.innerHTML = '';
+
+                    // 填充表头数据
+                    const headerRow = headerTable.insertRow();
+                    headerRow.insertCell().textContent = data.loan_amount || '';
+                    headerRow.insertCell().textContent = data.annual_rate + '%' || '';
+                    headerRow.insertCell().textContent = data.guarantee_interest_rate + '%' || '';
+                    headerRow.insertCell().textContent = data.start_date || '';
+                    headerRow.insertCell().textContent = data.due_date || '';
+                    headerRow.insertCell().textContent = data.standard_installment || '';
+                    headerRow.insertCell().textContent = data.term || '';
+                    headerRow.insertCell().textContent = (data.provider_rate) + '%' || '';
+                    headerRow.insertCell().textContent = data.consulting_fee_rate + '%' || '';
+                    headerRow.insertCell().textContent = data.repayment_method || '';
+                    headerRow.insertCell().textContent = data.daily_interest_days || '';
+                    headerRow.insertCell().textContent = data.period_interest_days || '';
+
+                    // 填充还款计划
+                    data.repayment_plan.forEach(plan => {
+                        const planRow = planTable.insertRow();
+                        planRow.insertCell().textContent = plan.term || '';
+                        planRow.insertCell().textContent = plan.repayment_date || '';
+                        planRow.insertCell().textContent = plan.installment_24 || '';
+                        planRow.insertCell().textContent = plan.installment_36 || '';
+                        planRow.insertCell().textContent = plan.provider_installment || '';
+                        planRow.insertCell().textContent = plan.initial_principal || '';
+                        planRow.insertCell().textContent = plan.principal || '';
+                        planRow.insertCell().textContent = plan.interest || '';
+                        planRow.insertCell().textContent = plan.guarantee_fee || '';
+                        planRow.insertCell().textContent = plan.consulting_fee || '';
+                    });
+
+                    resultDiv.style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error fetching Excel calculation:', error);
+                    showAlert('获取试算数据失败！' + error.message);
+                });
+        }
+    </script>
+</body>
+
+</html>

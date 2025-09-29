@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>身份证信息生成</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        .info-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .field {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .field label {
+            width: 100px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .field span {
+            flex: 1;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            min-height: 36px;
+            display: inline-block;
+        }
+
+        .preview-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .canvas-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .canvas-container {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            width: 391px;
+            height: 252px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-generate {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-generate:hover {
+            background: #45a049;
+        }
+
+        .btn-download {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #1e88e5;
+        }
+
+        .notice {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 6px;
+            color: #856404;
+            font-size: 14px;
+        }
+
+        .preview-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #2c3e50;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <p>用于测试的身份信息生成工具</p>
+        </div>
+        
+        <div class="content">
+            <div class="info-panel">
+                <div class="field">
+                    <label>姓名：</label>
+                    <span id="name"></span>
+                </div>
+                <div class="field">
+                    <label>性别：</label>
+                    <span id="gender"></span>
+                </div>
+                <div class="field">
+                    <label>民族：</label>
+                    <span id="nation"></span>
+                </div>
+                <div class="field">
+                    <label>手机号：</label>
+                    <span id="phone"></span>
+                </div>
+                <div class="field">
+                    <label>身份证号：</label>
+                    <span id="idNumber"></span>
+                </div>
+                <div class="field">
+                    <label>出生日期：</label>
+                    <span id="birthday"></span>
+                </div>
+                <div class="field">
+                    <label>地址：</label>
+                    <span id="address"></span>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-generate" onclick="generateInfo()">生成新信息</button>
+                    <button class="btn btn-download" onclick="downloadImages()">下载身份证图片</button>
+                </div>
+            </div>
+
+            <div class="preview-panel">
+                <div class="canvas-wrapper">
+                    <div class="preview-title">人像面预览</div>
+                    <div class="canvas-container">
+                        <canvas id="idCardFront" width="783" height="504"></canvas>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <div class="preview-title">国徽面预览</div>
+                    <div class="canvas-container">
+                        <canvas id="idCardBack" width="783" height="504"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="notice">
+            注意：本工具生成的信息仅供测试使用，请勿用于非法用途。
+        </div>
+    </div>
+
+    <script>
+        const surnames = ['张', '王', '李', '赵', '陈', '刘', '杨', '黄', '周', '吴'];
+        const nameChars = '明华春秋东西南北风云天地星月光日雨情智勇德志明亮永康';
+        const provinces = ['北京市', '上海市', '广东省', '江苏省', '浙江省'];
+        const cities = ['朝阳区', '浦东新区', '广州市', '南京市', '杭州市'];
+        const streets = ['人民路', '中山路', '解放路', '建国路', '复兴路'];
+        const genders = ['女'];
+        const nations = ['汉'];
+
+        function generateName() {
+            const surname = surnames[Math.floor(Math.random() * surnames.length)];
+            const nameLength = Math.random() > 0.5 ? 1 : 2;
+            let name = '';
+            for (let i = 0; i < nameLength; i++) {
+                name += nameChars[Math.floor(Math.random() * nameChars.length)];
+            }
+            return surname + name;
+        }
+
+        function generateGender() {
+            return genders[Math.floor(Math.random() * genders.length)];
+        }
+
+        function generateNation() {
+            return nations[Math.floor(Math.random() * nations.length)];
+        }
+
+        function generatePhone() {
+            const prefixes = ['139', '138', '137', '136', '135', '134', '159', '158', '157', '150', '151', '152'];
+            const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+            let rest = '';
+            for (let i = 0; i < 8; i++) {
+                rest += Math.floor(Math.random() * 10);
+            }
+            return prefix + rest;
+        }
+
+        function generateAddress() {
+            const province = provinces[Math.floor(Math.random() * provinces.length)];
+            const city = cities[Math.floor(Math.random() * cities.length)];
+            const street = streets[Math.floor(Math.random() * streets.length)];
+            const number = Math.floor(Math.random() * 200) + 1;
+            return `${province}${city}${street}${number}号`;
+        }
+
+        function generateIdNumber() {
+            const areaCode = '110101';
+            const year = 1990 + Math.floor(Math.random() * 15);
+            const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+            const day = String(Math.floor(Math.random() * 28) + 1).padStart(2, '0');
+            const sequence = String(Math.floor(Math.random() * 999)).padStart(3, '0');
+            const base = areaCode + String(year) + month + day + sequence;
+            const checkCode = '0123456789X'[Math.floor(Math.random() * 11)];
+            return base + checkCode;
+        }
+
+        function generateBirthday(idNumber) {
+            const year = idNumber.substring(6, 10);
+            const month = idNumber.substring(10, 12);
+            const day = idNumber.substring(12, 14);
+            return `${year}年${month}月${day}日`;
+        }
+
+        function drawIdCardFront(name, gender, nation, idNumber, address) {
+            const canvas = document.getElementById('idCardFront');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            
+            const templateImg = new Image();
+            const photoImg = new Image();
+            
+            templateImg.crossOrigin = "Anonymous";
+            photoImg.crossOrigin = "Anonymous";
+            
+            templateImg.src = '/static/IDinformation/portrait.png';
+            photoImg.src = '/static/IDinformation/women.png';
+            
+            let loadedImages = 0;
+            
+            function tryDrawing() {
+                loadedImages++;
+                if (loadedImages === 2) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(templateImg, 0, 0, canvas.width, canvas.height);
+                    
+                    const photoHeight = canvas.height * 0.65;
+                    const photoWidth = (photoHeight * 0.75);
+                    const photoX = canvas.width - photoWidth - 30;
+                    const photoY = (canvas.height - photoHeight) / 2.2;
+                    
+                    ctx.drawImage(photoImg, photoX, photoY, photoWidth, photoHeight);
+                    
+                    ctx.fillStyle = 'black';
+                    ctx.textBaseline = 'middle';
+                    
+                    ctx.font = '32px SimHei';
+                    ctx.fillText(name, 240, 94);
+                    ctx.fillText(gender, 240, 160);
+                    ctx.fillText(nation, 440, 160);
+                    
+                    const birth = idNumber.substring(6, 14);
+                    const year = birth.substring(0, 4);
+                    const month = birth.substring(4, 6);
+                    const day = birth.substring(6, 8);
+                    ctx.fillText(`${year} 年 ${month} 月 ${day} 日`, 240, 220);
+                    
+                    const addressLines = splitAddress(address);
+                    addressLines.forEach((line, index) => {
+                        ctx.fillText(line, 240, 290 + index * 50);
+                    });
+                    
+                    ctx.font = '32px Arial';
+                    ctx.fillText(idNumber, 360, 480);
+                }
+            }
+            
+            templateImg.onload = tryDrawing;
+            photoImg.onload = tryDrawing;
+        }
+
+        function drawIdCardBack() {
+            const canvas = document.getElementById('idCardBack');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            
+            const templateImg = new Image();
+            templateImg.crossOrigin = "Anonymous";
+            templateImg.src = '/static/IDinformation/emblem.png';
+            
+            templateImg.onload = function() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(templateImg, 0, 0, canvas.width, canvas.height);
+            };
+        }
+
+        function splitAddress(address) {
+            const maxLength = 11;
+            const lines = [];
+            let line = '';
+            
+            for (let char of address) {
+                if (line.length >= maxLength) {
+                    lines.push(line);
+                    line = '';
+                }
+                line += char;
+            }
+            if (line) lines.push(line);
+            
+            return lines;
+        }
+
+        function generateInfo() {
+            const name = generateName();
+            const gender = generateGender();
+            const nation = generateNation();
+            const phone = generatePhone();
+            const idNumber = generateIdNumber();
+            const birthday = generateBirthday(idNumber);
+            const address = generateAddress();
+
+            document.getElementById('name').textContent = name;
+            document.getElementById('gender').textContent = gender;
+            document.getElementById('nation').textContent = nation;
+            document.getElementById('phone').textContent = phone;
+            document.getElementById('idNumber').textContent = idNumber;
+            document.getElementById('birthday').textContent = birthday;
+            document.getElementById('address').textContent = address;
+
+                        drawIdCardFront(name, gender, nation, idNumber, address);
+            drawIdCardBack();
+        }
+
+        async function downloadImages() {
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+
+            tempCanvas.width = 783 * 2;
+            tempCanvas.height = 504;
+
+            const frontCanvas = document.getElementById('idCardFront');
+            const backCanvas = document.getElementById('idCardBack');
+            
+            tempCtx.drawImage(frontCanvas, 0, 0);
+            tempCtx.drawImage(backCanvas, 783, 0);
+            
+            const link = document.createElement('a');
+            link.download = '身份证正反面.png';
+            link.href = tempCanvas.toDataURL('image/png', 1.0);
+            link.click();
+        }
+
+        generateInfo();
+    </script>
+</body>
+</html>

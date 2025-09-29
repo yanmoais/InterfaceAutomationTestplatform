@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风控测试工具</title>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-hover: #3046c1;
+            --error-color: #ef476f;
+            --success-color: #06d6a0;
+            --warning-color: #ffd166;
+            --background: #f8f9fa;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            min-height: 100vh;
+            background: var(--background);
+            color: #2b2d42;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            height: calc(100vh - 50px);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #2b2d42;
+            margin-bottom: 0.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 0;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            box-shadow: var(--card-shadow);
+        }
+
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+            margin: 0;
+            display: none;
+            min-height: calc(100vh - 130px);
+        }
+
+        .card.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a4e69;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 180px;
+            resize: vertical;
+            resize: none;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .result {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .result.show {
+            display: block;
+            opacity: 1;
+        }
+
+        .result.fade-out {
+            opacity: 0;
+        }
+
+        .result.success {
+            background: rgba(6, 214, 160, 0.1);
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+        }
+
+        .result.error {
+            background: rgba(239, 71, 111, 0.1);
+            border: 1px solid var(--error-color);
+            color: var(--error-color);
+        }
+
+        .result.warning {
+            background: rgba(255, 209, 102, 0.1);
+            border: 1px solid var(--warning-color);
+            color: #6b5900;
+        }
+
+        .info-tooltip {
+            position: relative;
+            display: inline-flex;
+            margin-left: 0.5rem;
+        }
+
+        .info-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            cursor: help;
+        }
+
+        .tooltip-content {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            box-shadow: var(--card-shadow);
+            width: 300px;
+            display: none;
+            z-index: 10;
+            margin-top: 0.5rem;
+        }
+
+        .info-tooltip:hover .tooltip-content {
+            display: block;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('whiteList')">风控加白</button>
+            <button class="tab" onclick="showTab('deleteWhiteList')">去除风控加白</button>
+            <button class="tab" onclick="showTab('addBlackList')">添加黑名单</button>
+            <button class="tab" onclick="showTab('deleteBlackList')">移除黑名单</button>
+            <button class="tab" onclick="showTab('marketList')">回捞营销名单</button>
+        </div>
+
+        <div id="whiteList" class="card active">
+            <div class="form-group">
+                <label class="form-label">手机号列表</label>
+                <textarea id="phoneNumbers" class="form-control" placeholder="输入需要加白的手机号，批量加白每行一个手机号"></textarea>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="addWhiteList()">提交加白</button>
+                <button class="btn btn-danger" onclick="clearInput()">清空</button>
+            </div>
+            <div id="result" class="result"></div>
+        </div>
+
+        <div id="deleteWhiteList" class="card">
+            <div class="form-group">
+                <label class="form-label">手机号列表</label>
+                <textarea id="deletePhoneNumbers" class="form-control" placeholder="输入需要去除加白的手机号，批量去除每行一个手机号"></textarea>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="deleteWhiteList()">提交去除</button>
+                <button class="btn btn-danger" onclick="clearDeleteInput()">清空</button>
+            </div>
+            <div id="deleteResult" class="result"></div>
+        </div>
+
+        <div id="marketList" class="card">
+            <div class="form-group">
+                <label class="form-label">批发回捞营销</label>
+                <select id="market_source" class="form-control">
+                    <option value="">否</option>
+                    <option value="HLPF">是</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">手机号</label>
+                <input type="text" id="phone" class="form-control" placeholder="请输入手机号">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label">提额额度</label>
+                    <input type="number" id="increased_credit" class="form-control" value="5000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">可用额度</label>
+                    <input type="number" id="available_credit" class="form-control" value="15000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">总额度</label>
+                    <input type="number" id="credit_amount" class="form-control" value="20000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">额度有效期起始时间</label>
+                    <input type="datetime-local" id="credit_start_time" class="form-control" value="2024-10-15T22:06">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">额度有效期到期时间</label>
+                    <input type="datetime-local" id="credit_end_time" class="form-control" value="2025-07-28T03:55">
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="addMarketList()">提交</button>
+                <button class="btn btn-danger" onclick="clearInput2()">清空</button>
+            </div>
+            <div id="result2" class="result"></div>
+        </div>
+
+        <div id="addBlackList" class="card">
+            <div class="form-group">
+                <label class="form-label">手机号列表</label>
+                <textarea id="blackPhoneNumbers" class="form-control" placeholder="输入需要添加到黑名单的手机号，批量添加每行一个手机号"></textarea>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="addBlackList()">提交添加</button>
+                <button class="btn btn-danger" onclick="clearBlackInput()">清空</button>
+            </div>
+            <div id="blackResult" class="result"></div>
+        </div>
+
+        <div id="deleteBlackList" class="card">
+            <div class="form-group">
+                <label class="form-label">手机号列表</label>
+                <textarea id="deleteBlackPhoneNumbers" class="form-control" placeholder="输入需要移除黑名单的手机号，批量移除每行一个手机号"></textarea>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="deleteBlackList()">提交移除</button>
+                <button class="btn btn-danger" onclick="clearDeleteBlackInput()">清空</button>
+            </div>
+            <div id="deleteBlackResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`[onclick="showTab('${tabId}')"]`).classList.add('active');
+        }
+
+        function generatePhones() {
+            const basePhone = document.getElementById('basePhone').value;
+            const count = parseInt(document.getElementById('generateCount').value);
+            
+            if (!basePhone.trim() || !count) {
+                showGenerateResult('请输入手机号和生成数量', 'error');
+                return;
+            }
+
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            if (!phoneRegex.test(basePhone)) {
+                showGenerateResult('手机号格式不正确', 'error');
+                return;
+            }
+
+            let generatedPhones = [];
+            const baseNumber = parseInt(basePhone);
+            
+            for(let i = 0; i < count; i++) {
+                generatedPhones.push(String(baseNumber + i));
+            }
+
+            document.getElementById('generatedPhones').value = generatedPhones.join('\n');
+            showGenerateResult('生成成功', 'success');
+        }
+
+        function showGenerateResult(message, type) {
+            const resultDiv = document.getElementById('generateResult');
+            resultDiv.className = 'result ' + type + ' show';
+            resultDiv.textContent = message;
+            
+            setTimeout(() => {
+                resultDiv.classList.add('fade-out');
+                setTimeout(() => {
+                    resultDiv.className = 'result';
+                }, 500);
+            }, 2500);
+        }
+
+        function copyGeneratedPhones() {
+            const generatedPhones = document.getElementById('generatedPhones');
+            generatedPhones.select();
+            document.execCommand('copy');
+            showGenerateResult('复制成功', 'success');
+        }
+
+        function addToWhiteList() {
+            const generatedPhones = document.getElementById('generatedPhones').value;
+            document.getElementById('phoneNumbers').value = generatedPhones;
+            showTab('whiteList');
+            showResult('已添加到加白列表', 'success');
+        }
+
+        function clearGenerateInput() {
+            document.getElementById('basePhone').value = '';
+            document.getElementById('generateCount').value = '';
+            document.getElementById('generatedPhones').value = '';
+            document.getElementById('generateResult').className = 'result';
+        }
+
+        function addWhiteList() {
+            const phoneNumbersText = document.getElementById('phoneNumbers').value;
+            
+            if (!phoneNumbersText.trim()) {
+                showResult('请输入手机号', 'error');
+                return;
+            }
+
+            const phoneNumbers = phoneNumbersText.split('\n')
+                .map(num => num.trim())
+                .filter(num => num !== '');
+
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            const invalidNumbers = phoneNumbers.filter(num => !phoneRegex.test(num));
+            
+            if (invalidNumbers.length > 0) {
+                showResult(`以下手机号格式不正确：\n${invalidNumbers.join('\n')}`, 'error');
+                return;
+            }
+
+            fetch('/risk_control/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({data: phoneNumbers})
+            })
+            .then(response => response.json())
+            .then(result => {
+            if (result.code === "200" && result.message === "all phone number already exists") {
+                showResult('当前输入的所有手机号已存在历史加白记录无需加白', 'warning');
+            } else if (result.code === "200" && result.message === "success") {
+                showResult('风控加白成功', 'success');
+            } else {
+                showResult('提交失败，请重试', 'error');
+            }
+        })
+        .catch(error => {
+            showResult('提交失败，请重试', 'error');
+        });
+    }
+
+    function addMarketList() {
+        const market_source = document.getElementById('market_source').value;
+        const phone = document.getElementById('phone').value;
+        const increased_credit = document.getElementById('increased_credit').value;
+        const available_credit = document.getElementById('available_credit').value;
+        const credit_amount = document.getElementById('credit_amount').value;
+        const credit_start_time = document.getElementById('credit_start_time').value.replace('T', ' ');
+        const credit_end_time = document.getElementById('credit_end_time').value.replace('T', ' ');
+
+        if (!phone.trim()) {
+            showResult2('请输入手机号', 'error');
+            return;
+        }
+
+        const phoneRegex = /^1[3-9]\d{9}$/;
+        if (!phoneRegex.test(phone)) {
+            showResult2('手机号格式不正确', 'error');
+            return;
+        }
+
+        const data = {
+            data: [{
+                phone,
+                increased_credit: parseInt(increased_credit),
+                available_credit: parseInt(available_credit),
+                credit_amount: parseInt(credit_amount),
+                credit_start_time: credit_start_time + ':54',
+                credit_end_time: credit_end_time + ':51',
+                market_source_channel: market_source
+            }]
+        };
+
+        fetch('/risk_control/submit_market', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            showResult2(JSON.stringify(result, null, 2), result.code === "200" ? 'success' : 'error');
+        })
+        .catch(error => {
+            showResult2('提交失败，请重试', 'error');
+        });
+    }
+
+    function clearInput() {
+        document.getElementById('phoneNumbers').value = '';
+        document.getElementById('result').className = 'result';
+    }
+
+    function clearInput2() {
+        document.getElementById('market_source').value = '';
+        document.getElementById('phone').value = '';
+        document.getElementById('increased_credit').value = '5000';
+        document.getElementById('available_credit').value = '15000';
+        document.getElementById('credit_amount').value = '20000';
+        document.getElementById('credit_start_time').value = '2024-10-15T22:06';
+        document.getElementById('credit_end_time').value = '2025-07-28T03:55';
+        document.getElementById('result2').className = 'result';
+    }
+
+    function showResult(message, type) {
+        const resultDiv = document.getElementById('result');
+        resultDiv.className = 'result ' + type + ' show';
+        resultDiv.textContent = message;
+        
+        setTimeout(() => {
+            resultDiv.classList.add('fade-out');
+            setTimeout(() => {
+                resultDiv.className = 'result';
+            }, 500);
+        }, 2500);
+    }
+
+    function showResult2(message, type) {
+        const resultDiv = document.getElementById('result2');
+        resultDiv.className = 'result ' + type + ' show';
+        resultDiv.textContent = message;
+        
+        setTimeout(() => {
+            resultDiv.classList.add('fade-out');
+            setTimeout(() => {
+                resultDiv.className = 'result';
+            }, 500);
+        }, 2500);
+    }
+
+    function deleteWhiteList() {
+        const phoneNumbersText = document.getElementById('deletePhoneNumbers').value;
+        
+        if (!phoneNumbersText.trim()) {
+            showDeleteResult('请输入手机号', 'error');
+            return;
+        }
+
+        const phoneNumbers = phoneNumbersText.split('\n')
+            .map(num => num.trim())
+            .filter(num => num !== '');
+
+        const phoneRegex = /^1[3-9]\d{9}$/;
+        const invalidNumbers = phoneNumbers.filter(num => !phoneRegex.test(num));
+        
+        if (invalidNumbers.length > 0) {
+            showDeleteResult(`以下手机号格式不正确：\n${invalidNumbers.join('\n')}`, 'error');
+            return;
+        }
+
+        fetch('/risk_control/delete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({data: phoneNumbers})
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.code === "200") {
+                showDeleteResult('去除风控加白成功', 'success');
+            } else {
+                showDeleteResult('提交失败，请重试', 'error');
+            }
+        })
+        .catch(error => {
+            showDeleteResult('提交失败，请重试', 'error');
+        });
+    }
+
+    function clearDeleteInput() {
+        document.getElementById('deletePhoneNumbers').value = '';
+        document.getElementById('deleteResult').className = 'result';
+    }
+
+    function showDeleteResult(message, type) {
+        const resultDiv = document.getElementById('deleteResult');
+        resultDiv.className = 'result ' + type + ' show';
+        resultDiv.textContent = message;
+        
+        setTimeout(() => {
+            resultDiv.classList.add('fade-out');
+            setTimeout(() => {
+                resultDiv.className = 'result';
+            }, 500);
+        }, 2500);
+    }
+
+    function addBlackList() {
+        const blackPhoneNumbersText = document.getElementById('blackPhoneNumbers').value;
+        
+        if (!blackPhoneNumbersText.trim()) {
+            showBlackResult('请输入手机号', 'error');
+            return;
+        }
+
+        const blackPhoneNumbers = blackPhoneNumbersText.split('\n')
+            .map(num => num.trim())
+            .filter(num => num !== '');
+
+        const phoneRegex = /^1[3-9]\d{9}$/;
+        const invalidNumbers = blackPhoneNumbers.filter(num => !phoneRegex.test(num));
+        
+        if (invalidNumbers.length > 0) {
+            showBlackResult(`以下手机号格式不正确：\n${invalidNumbers.join('\n')}`, 'error');
+            return;
+        }
+
+        fetch('/risk_control/add_black', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({data: blackPhoneNumbers})
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.code === "200") {
+                showBlackResult('添加黑名单成功', 'success');
+            } else {
+                showBlackResult('提交失败，请重试', 'error');
+            }
+        })
+        .catch(error => {
+            showBlackResult('提交失败，请重试', 'error');
+        });
+    }
+
+    function clearBlackInput() {
+        document.getElementById('blackPhoneNumbers').value = '';
+        document.getElementById('blackResult').className = 'result';
+    }
+
+    function showBlackResult(message, type) {
+        const resultDiv = document.getElementById('blackResult');
+        resultDiv.className = 'result ' + type + ' show';
+        resultDiv.textContent = message;
+        
+        setTimeout(() => {
+            resultDiv.classList.add('fade-out');
+            setTimeout(() => {
+                resultDiv.className = 'result';
+            }, 500);
+        }, 2500);
+    }
+
+    function deleteBlackList() {
+        const deleteBlackPhoneNumbersText = document.getElementById('deleteBlackPhoneNumbers').value;
+        
+        if (!deleteBlackPhoneNumbersText.trim()) {
+            showDeleteBlackResult('请输入手机号', 'error');
+            return;
+        }
+
+        const deleteBlackPhoneNumbers = deleteBlackPhoneNumbersText.split('\n')
+            .map(num => num.trim())
+            .filter(num => num !== '');
+
+        const phoneRegex = /^1[3-9]\d{9}$/;
+        const invalidNumbers = deleteBlackPhoneNumbers.filter(num => !phoneRegex.test(num));
+        
+        if (invalidNumbers.length > 0) {
+            showDeleteBlackResult(`以下手机号格式不正确：\n${invalidNumbers.join('\n')}`, 'error');
+            return;
+        }
+
+        fetch('/risk_control/delete_black', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({data: deleteBlackPhoneNumbers})
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.code === "200") {
+                showDeleteBlackResult('移除黑名单成功', 'success');
+            } else {
+                showDeleteBlackResult('提交失败，请重试', 'error');
+            }
+        })
+        .catch(error => {
+            showDeleteBlackResult('提交失败，请重试', 'error');
+        });
+    }
+
+    function clearDeleteBlackInput() {
+        document.getElementById('deleteBlackPhoneNumbers').value = '';
+        document.getElementById('deleteBlackResult').className = 'result';
+    }
+
+    function showDeleteBlackResult(message, type) {
+        const resultDiv = document.getElementById('deleteBlackResult');
+        resultDiv.className = 'result ' + type + ' show';
+        resultDiv.textContent = message;
+        
+        setTimeout(() => {
+            resultDiv.classList.add('fade-out');
+            setTimeout(() => {
+                resultDiv.className = 'result';
+            }, 500);
+        }, 2500);
+    }
+    </script>
+</body>
+</html>
+

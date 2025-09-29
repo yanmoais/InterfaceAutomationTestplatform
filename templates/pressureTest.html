@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>性能压测工具</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            width: 100%;
+            max-width: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background-color: #f5f5f5;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        .container {
+            width: 90%;
+            max-width: 100%;
+            padding: 40px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 36px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 12px 24px;
+            margin: 10px;
+            border: none;
+            border-radius: 6px;
+            background-color: #3498db;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+            transform: scale(1.05);
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .input-group {
+            margin: 10px 0;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            color: #2c3e50;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .hidden {
+            display: none;
+        }
+        .stats {
+            margin-top: 30px;
+            text-align: left;
+        }
+        .stats h2 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .stats p {
+            color: #7f8c8d;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .flex-container {
+            display: flex;
+            justify-content: space-between;
+        }
+        .left, .right {
+            width: 48%;
+        }
+        textarea {
+            width: 721px;
+            height: 104px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="flex-container">
+            <div class="left">
+                <div class="input-group">
+                    <label for="apiUrl">压测接口</label>
+                    <input type="text" id="apiUrl" placeholder="请输入压测接口URL">
+                </div>
+                <div class="input-group">
+                    <label for="duration">压测时长（秒）</label>
+                    <input type="number" id="duration" placeholder="请输入压测时长">
+                </div>
+                <div class="input-group">
+                    <label for="requestCount">压测请求数</label>
+                    <input type="number" id="requestCount" placeholder="请输入压测请求数">
+                </div>
+            </div>
+            <div class="right">
+                <div class="input-group">
+                    <label for="testParams">压测参数</label>
+                    <textarea id="testParams" placeholder="请输入压测参数（JSON格式）"></textarea>
+                    <button class="btn" id="formatBtn" style="margin-top: 10px;">格式化 JSON</button>
+                </div>
+            </div>
+        </div>
+        <button class="btn" id="startBtn">执行压测</button>
+        <button class="btn" id="stopBtn">停止压测</button>
+    </div>
+    <div class="container hidden" id="locustContainer">
+        <h2>Locust 压测</h2>
+        <iframe id="locustIframe" src="http://localhost:8089" width="100%" height="500px" style="border: none;"></iframe>
+    </div>
+    <script>
+        document.getElementById('startBtn').addEventListener('click', () => {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const testParams = document.getElementById('testParams').value;
+            const duration = document.getElementById('duration').value;
+            const requestCount = document.getElementById('requestCount').value;
+
+            if (!apiUrl || !duration || !requestCount) {
+                alert('请填写所有必填项');
+                return;
+            }
+
+            try {
+                JSON.parse(testParams); // 验证JSON格式
+            } catch (e) {
+                alert('压测参数必须是有效的JSON格式');
+                return;
+            }
+
+            // 显示Locust结果区域
+            document.getElementById('locustContainer').classList.remove('hidden');
+
+            // 调用后端API启动Locust压测
+            fetch('/locust/start', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    apiUrl: apiUrl,
+                    duration: duration,
+                    requestCount: requestCount,
+                    testParams: testParams
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'error') {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+
+        document.getElementById('stopBtn').addEventListener('click', () => {
+            // 调用后端API停止Locust压测
+            fetch('/locust/stop', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'error') {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+
+        document.getElementById('formatBtn').addEventListener('click', () => {
+            const testParams = document.getElementById('testParams');
+            try {
+                const parsedJson = JSON.parse(testParams.value);
+                const formattedJson = JSON.stringify(parsedJson, null, 2);
+                testParams.value = formattedJson;
+            } catch (e) {
+                alert('JSON 格式无效，请检查输入');
+            }
+        });
+    </script>
+</body>
+</html>

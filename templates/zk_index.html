@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure API Studio | MD5 调试器</title>
+    <style>
+        :root {
+            --primary: #487eb0;
+            --primary-hover: #346285;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 2rem;
+            background: linear-gradient(45deg, #e6f2f7 0%, #f4f9fc 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .background-blobs {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        .blob {
+            position: absolute;
+            background: linear-gradient(45deg, #c1d8e4 0%, #e1eaf1 100%);
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--glass-bg);
+            border-radius: 24px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .form-section {
+            padding: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+            color: var(--text);
+            font-size: 0.9rem;
+            padding-left: 8px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            padding-left: 48px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-field:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(72, 126, 176, 0.2);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            bottom: 14px;
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg,
+                    transparent 25%,
+                    rgba(255, 255, 255, 0.1) 50%,
+                    transparent 75%);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            100% {
+                transform: translateX(200%) rotate(45deg);
+            }
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(72, 126, 176, 0.3);
+        }
+
+        #result {
+            margin-top: 2rem;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(72, 126, 176, 0.1);
+        }
+
+        pre {
+            background: rgba(228, 241, 247, 0.6);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .dot-flashing {
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--primary);
+            animation: dot-flashing 1s infinite linear alternate;
+            margin: 0 4px;
+        }
+
+        @keyframes dot-flashing {
+            0% {
+                opacity: 0.2;
+                transform: translateY(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateY(-4px);
+            }
+
+            100% {
+                opacity: 0.2;
+                transform: translateY(0);
+            }
+        }
+
+        .error-box {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #fecaca;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .error-icon {
+            flex-shrink: 0;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob" style="width: 400px; height: 400px; top: -100px; left: -100px;"></div>
+        <div class="blob" style="width: 300px; height: 300px; bottom: -150px; right: -100px;"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span class="header-icon">🔐</span>
+                Secure API Studio
+            </h1>
+        </div>
+
+        <div class="form-section">
+            <form id="apiForm">
+                <div class="input-group">
+                    <label class="input-label">请求 URL</label>
+                    <span class="input-icon">🌐</span>
+                    <input type="url"
+                           id="url"
+                           class="input-field"
+                           name="url"
+                           required
+                           placeholder="https://api.example.com/v1/endpoint">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">请输入要计算 MD5 的内容</label>
+                    <span class="input-icon">🔑</span>
+                    <input type="text"
+                           id="md5_input"
+                           class="input-field"
+                           name="md5_input"
+                           required
+                           placeholder="输入需要加密的字符串">
+                </div>
+
+                <button type="submit" class="submit-btn">生成请求 →</button>
+            </form>
+
+            <div id="result">
+                <div class="result-header">
+                    <div class="result-title">响应结果</div>
+                    <button class="copy-btn" onclick="copyResult()">
+                        <span>📋 复制</span>
+                    </button>
+                </div>
+                <pre></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('apiForm');
+        const resultPre = document.querySelector('pre');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+            const resultDiv = document.getElementById('result');
+
+            // 显示加载状态
+            resultDiv.innerHTML = `
+                <div class="loading">
+                    <div class="dot-flashing"></div>
+                    <div class="dot-flashing" style="animation-delay: 0.2s"></div>
+                    <div class="dot-flashing" style="animation-delay: 0.4s"></div>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/zk_app/zk_index', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    resultDiv.innerHTML = `
+                        <div class="error-box">
+                            <span class="error-icon">⚠️</span>
+                            <div>${data.error}</div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result-header">
+                            <div class="result-title">响应结果</div>
+                            <button class="copy-btn" onclick="copyResult()">📋 复制</button>
+                        </div>
+                        <pre>${JSON.stringify(data.result, null, 4)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error-box">
+                        <span class="error-icon">⚠️</span>
+                        <div>网络请求失败: ${error.message}</div>
+                    </div>
+                `;
+            }
+        });
+
+        function copyResult() {
+            navigator.clipboard.writeText(resultPre.innerText)
+               .then(() => {
+                    const toast = document.createElement('div');
+                    toast.textContent = '✓ 已复制到剪贴板';
+                    toast.style.position = 'fixed';
+                    toast.style.bottom = '20px';
+                    toast.style.right = '20px';
+                    toast.style.background = 'rgba(0, 0, 0, 0.8)';
+                    toast.style.color = 'white';
+                    toast.style.padding = '12px 20px';
+                    toast.style.borderRadius = '8px';
+                    toast.style.fontSize = '0.9rem';
+                    document.body.appendChild(toast);
+
+                    setTimeout(() => {
+                        document.body.removeChild(toast);
+                    }, 2000);
+                })
+               .catch(err => console.error('复制失败:', err));
+        }
+    </script>
+</body>
+
+</html>

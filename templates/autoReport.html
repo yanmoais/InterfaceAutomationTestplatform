@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>自动化测试报告 | 众利测试平台</title>
+    <link rel="stylesheet" href="/static/css/jquery.dataTables.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --text-color: #34495e;
+            --border-radius: 8px;
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .report-container {
+            flex: 1;
+            margin: 0;
+            width: 100%;
+            max-width: none;
+            border-radius: 0;
+            box-shadow: none;
+            animation: none;
+            margin: 2rem auto;
+            padding: 2rem;
+            max-width: 1800px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: none;
+            opacity: 1;
+            animation: none;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .status-success {
+            background: rgba(39, 174, 96, 0.15);
+            color: var(--success-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+        }
+
+        .status-fail {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--danger-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+        }
+
+        #reportTable {
+            border-collapse: collapse;
+            margin-top: 0.1rem;
+        }
+        
+                /* 在现有样式表中添加以下规则 */
+        #reportTable th {
+                position: relative;
+                padding-left: 1px; /* 为排序图标留出空间 */
+                text-align: center !important;
+                color: white;
+        }
+        #reportTable thead tr:first-child{
+            background: rgb(46, 46, 48);
+        }
+
+        #reportTable th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+        }
+
+        #reportTable td {
+            padding: 20px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        #reportTable tr:hover td {
+            background-color: #f8f9fa;
+            transform: scale(1.02);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        #reportTable tr {
+            transition: all var(--transition-speed);
+        }
+
+        .dataTables_wrapper {
+            margin-top: 1.5rem;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 优化分页样式 */
+        .dataTables_paginate .paginate_button {
+            border: none !important;
+            border-radius: var(--border-radius) !important;
+            margin: 0 3px;
+            transition: all var(--transition-speed) !important;
+        }
+
+        .dataTables_paginate .paginate_button:hover {
+            background: var(--secondary-color) !important;
+            color: white !important;
+        }
+
+        /* 搜索框样式 */
+        .dataTables_filter input {
+            border: 1px solid #bdc3c7 !important;
+            border-radius: var(--border-radius) !important;
+            padding: 0.3rem 0.8rem !important;
+            transition: all var(--transition-speed) !important;
+        }
+
+        .dataTables_filter input:focus {
+            border-color: var(--secondary-color) !important;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="report-container">
+        {% if error %}
+        <div class="error-alert" style="color: red; padding: 10px; margin-bottom: 20px;">
+            {{ error }}
+        </div>
+        {% endif %}
+        <table id="reportTable" class="display">
+            <!-- 修正表头列数 -->
+            <thead>
+                <tr>
+                    <th>序号</th>
+                    <th>报告名称</th>
+                    <th>业务线</th>
+                    <th>回归资方</th>
+                    <th>生成时间</th>
+                    <th>负责人</th>
+                    <th>通过率</th>
+                    <th>用例数</th>
+                    <th>通过用例数</th>
+                    <th>失败用例数</th>
+                    <th>故障用例数</th>
+                    <th>未知用例数</th>
+                    <th>跳过用例数</th>
+                    <th>报告地址</th>
+                    <th>回归状态</th>
+                </tr>
+            </thead>
+            
+            <!-- 修正数据行列数 -->
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report.序号}}</td>
+                    <td>{{ report.报告名称}}</td>
+                    <td>{{ report.业务线}}</td>
+                    <td>{{ report.回归资方}}</td>
+                    <td>{{ report.报告生成时间}}</td>
+                    <td>{{ report.负责人}}</td>
+                    <td>{{ report.通过率}}</td>
+                    <td>{{ report.用例数}}</td>
+                    <td>{{ report.通过用例数}}</td>
+                    <td>{{ report.失败用例数}}</td>
+                    <td>{{ report.故障用例数}}</td>
+                    <td>{{ report.未知用例数}}</td>
+                    <td>{{ report.跳过用例数}}</td>
+                    <td>
+                            <a href="{{ report.报告路径 }}" target="_blank" title="点击查看完整的测试报告" style="color: #1890ff; text-decoration: underline; cursor: pointer;">查看测试报告</a>
+                    </td>
+                    <td>
+                        <span class="{% if report.回归状态 == '成功' %}status-success{% else %}status-fail{% endif %}">
+                            {{ report.回归状态 }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#reportTable').DataTable({
+                "order": [[0, "desc"]],
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/zh-CN.json"
+                },
+                "columnDefs": [
+                    { 
+                        "type": "num", 
+                        "targets": 0 
+                    }
+                ],
+                "dom": '<"top"lf>rt<"bottom"ip><"clear">',
+                "initComplete": function(settings, json) {
+                    $('.dataTables_filter label').addClass('search-label');
+                },
+                "drawCallback": function(settings) {
+                    $('tr').css('transform', 'none'); // 解决缩放动画残留问题
+                }
+            });
+            
+            // 添加行悬停效果
+            $('#reportTable').on('mouseenter', 'tr', function() {
+                $(this).css({
+                    'transform': 'translateX(10px)',
+                    'cursor': 'pointer'
+                });
+            }).on('mouseleave', 'tr', function() {
+                $(this).css('transform', 'none');
+            });
+        });
+    </script>
+</body>
+</html>

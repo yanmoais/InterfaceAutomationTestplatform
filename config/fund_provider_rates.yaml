@@ -1,0 +1,168 @@
+ZHONG_YUAN:
+  annual_rate: 35.98
+  guarantee_interest_rate: 24.00
+  provider_rate: 6.50
+  consulting_fee_rate: 7.08
+  
+FR_ZHEN_XING:
+  annual_rate: 35.98 # 年利率
+  guarantee_interest_rate: 24.00 # 担保费+利息费率
+  provider_rate: 11.50 # 对客利率
+  consulting_fee_rate: 7.08 # 咨询费费率
+
+ZHEN_XING_V1:
+  annual_rate: 35.98
+  guarantee_interest_rate: 24.00
+  provider_rate: 11.50
+  consulting_fee_rate: 7.08
+
+FR_HAI_XIA:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 5.00
+  consulting_fee_rate: 7.08
+
+HE_HX:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 5.10
+  consulting_fee_rate: 7.08
+
+CHANG_YIN_V1:
+  annual_rate: 36.00
+  guarantee_interest_rate: 23.95
+  provider_rate: 15.00
+  consulting_fee_rate: 7.08
+
+CHANG_YIN:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 15.00
+  consulting_fee_rate: 7.08
+
+CHANG_YIN_BF:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 15.00
+  consulting_fee_rate: 7.08
+
+BK_CHANG_YIN:
+  annual_rate: 36.00
+  guarantee_interest_rate: 23.95
+  provider_rate: 12.00
+  consulting_fee_rate: 7.08
+
+JXYM:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 6.8
+  consulting_fee_rate: 7.08
+
+FR_RUN_LOU:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 5.80
+  consulting_fee_rate: 7.08
+
+RL_ZHONGYUAN:
+  annual_rate: 35.95
+  guarantee_interest_rate: 23.95
+  provider_rate: 6.50
+  consulting_fee_rate: 7.08
+
+RS_RL:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 12.00
+  consulting_fee_rate: 7.08
+
+RS_RL_ZY:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 12.00
+  consulting_fee_rate: 7.08
+
+VIVO_RL:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 12.00
+  consulting_fee_rate: 7.08
+
+MENG_SHANG:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 6.50
+  consulting_fee_rate: 7.08
+
+M_SU_SHANG:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 6.80
+  consulting_fee_rate: 7.08
+
+XIAO_MI:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 23.94
+  consulting_fee_rate: 7.08
+
+JMX:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 24.00
+  consulting_fee_rate: 7.08
+
+HL_RL_LS:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 5.80
+  consulting_fee_rate: 7.08
+
+JD_RL:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 5.80
+  consulting_fee_rate: 7.08
+
+KLTB:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 6.00
+  consulting_fee_rate: 7.08
+
+LAN_HAI:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 6.80
+  consulting_fee_rate: 7.08
+
+HAMI_ZHONGBANG:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 7.50
+  consulting_fee_rate: 7.08
+  compensation_day: 4
+
+HAMI_LN:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 5.20
+  consulting_fee_rate: 7.08
+
+ZZ_LN:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 7.80
+  consulting_fee_rate: 7.08
+
+润楼小米苏商:
+  annual_rate: 36.00
+  guarantee_interest_rate: 24.00
+  provider_rate: 4.00
+  consulting_fee_rate: 7.08
+
+RL_HE_HX:
+  annual_rate: 35.95
+  guarantee_interest_rate: 24.00
+  provider_rate: 5.50
+  consulting_fee_rate: 7.08
